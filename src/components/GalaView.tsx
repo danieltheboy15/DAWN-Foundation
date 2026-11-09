@@ -186,17 +186,23 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
       
       {/* 1. HERO SECTION - ATMOSPHERIC, ELEGANT & REFINED */}
       <section className="relative min-h-[85vh] flex items-center justify-center bg-brand-green-950 text-white overflow-hidden py-24 sm:py-32">
-        {/* Background Gala Artwork with identical clear opacity and overlays as Home Page */}
-        <div className="absolute inset-0 z-0 overflow-hidden bg-brand-green-950">
-          <img
-            src="/assets/gala_hero_banner.jpg"
-            alt="The Light We Carry Gala Ambience"
-            className="absolute inset-0 w-full h-full object-cover object-center z-0 opacity-85"
-          />
-          {/* Smooth dark green gradient overlay matching home page to ensure clear visual and sharp readability */}
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-green-950/20 via-brand-green-950/45 to-brand-green-950/95 z-10" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#050806_100%)] z-20 opacity-70" />
-        </div>
+        {/* Background Gala Artwork */}
+<div className="absolute inset-0 z-0 overflow-hidden bg-brand-green-950">
+  <img
+    src="/assets/gala_hero_banner.jpg"
+    alt="The Light We Carry Gala Ambience"
+    className="absolute inset-0 w-full h-full object-cover object-center z-0 opacity-55"
+  />
+
+  {/* Rich dark green overlay */}
+  <div className="absolute inset-0 bg-brand-green-950/50 z-10" />
+
+  {/* Stronger bottom gradient for text readability */}
+  <div className="absolute inset-0 bg-gradient-to-b from-brand-green-950/55 via-brand-green-950/65 to-brand-green-950/95 z-20" />
+
+  {/* Cinematic vignette */}
+  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_15%,#050806_100%)] z-20 opacity-60" />
+</div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center flex flex-col items-center">
           
