@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Phone, User, CheckCircle } from 'lucide-react';
+import { X, Mail, Phone, User, CheckCircle, ArrowRight, ExternalLink } from 'lucide-react';
 import { submitToFormEndpoint } from '../config';
 
 interface NewsletterPopupProps {
@@ -8,6 +8,7 @@ interface NewsletterPopupProps {
 }
 
 export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps) {
+  const ZEFFY_TICKETING_URL = "https://www.zeffy.com/en-US/ticketing/inaugural-fundraising-gala-2";
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
@@ -54,11 +55,11 @@ export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps
           'Last Name': formData.lastName,
           'Phone Number': formData.phone,
           'Email Address': formData.email,
-          'Inquiry / Registration Type': 'Keep In Touch & Upcoming Events Pop-up',
-          'Submission Source': 'Website Visitor Welcome Pop-up'
+          'Inquiry / Registration Type': 'Inaugural Gala RSVP & Stay Connected',
+          'Submission Source': 'Inaugural Gala Welcome Modal'
         },
         {
-          subject: `DAWN Foundation: New Events Keep-in-Touch Registration from ${formData.firstName} ${formData.lastName}`,
+          subject: `DAWN Gala: New Guest / Sponsor Contact from ${formData.firstName} ${formData.lastName}`,
           replyTo: formData.email
         }
       );
@@ -69,6 +70,10 @@ export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const openZeffy = () => {
+    window.open(ZEFFY_TICKETING_URL, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -90,7 +95,7 @@ export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 20, opacity: 0 }}
             transition={{ type: 'spring', duration: 0.5 }}
-            className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-brand-green-100 overflow-hidden relative z-10 p-6 sm:p-8 my-auto"
+            className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-brand-green-150 overflow-hidden relative z-10 p-6 sm:p-8 my-auto"
           >
             {/* Close button */}
             <button
@@ -110,14 +115,16 @@ export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps
                   exit={{ opacity: 0 }}
                   className="space-y-6"
                 >
-                  {/* Heading */}
+                  {/* Heading & Gala Invitation */}
                   <div className="space-y-2 pr-6">
-                    <span className="text-brand-gold-600 font-bold text-xs uppercase tracking-widest font-mono block">Keep in Touch</span>
+                    <span className="text-brand-gold-600 font-bold text-xs uppercase tracking-widest font-mono block">
+                      Inaugural Gala • December 5, 2026
+                    </span>
                     <h3 className="font-serif font-black text-2xl text-brand-green-900 leading-tight">
-                      Thank You For Visiting DAWN Foundation
+                      The Light We Carry
                     </h3>
                     <p className="text-xs sm:text-sm text-brand-green-700 leading-relaxed font-light">
-                      If you'll like to keep in touch with our upcoming events, please fill this form below.
+                      Join us for an evening of heritage, hope, and community transformation. Enter your details to receive gala announcements, table reservations, and sponsorship updates.
                     </p>
                   </div>
 
@@ -193,18 +200,29 @@ export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps
                       </div>
                     </div>
 
-                    {/* Submit Button */}
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-3.5 rounded-xl bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
-                    >
-                      {isSubmitting ? (
-                        <span>Submitting...</span>
-                      ) : (
-                        <span>Subscribe for Updates</span>
-                      )}
-                    </button>
+                    {/* Dual Action: Submit Inquiry & Direct Zeffy Link */}
+                    <div className="pt-2 space-y-2.5">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full py-3.5 rounded-xl bg-brand-green-750 hover:bg-brand-green-850 text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center disabled:opacity-50 flex items-center justify-center space-x-2 shadow-sm"
+                      >
+                        {isSubmitting ? (
+                          <span>Submitting...</span>
+                        ) : (
+                          <span>Keep In Touch & Receive Gala Updates</span>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={openZeffy}
+                        className="w-full py-3 rounded-xl bg-brand-gold-500 hover:bg-brand-gold-600 text-brand-green-950 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center space-x-2"
+                      >
+                        <span>Reserve Seats or Sponsor on Zeffy</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </form>
                 </motion.div>
               ) : (
@@ -222,14 +240,22 @@ export default function NewsletterPopup({ delayMs = 7000 }: NewsletterPopupProps
                     Registration Confirmed!
                   </h3>
                   <p className="text-sm text-brand-green-700 leading-relaxed font-light max-w-sm mx-auto">
-                    Thank you! We've successfully saved your updates preference and will keep you informed of all upcoming events of DAWN Foundation.
+                    Thank you! We've received your contact details and will keep you informed on all updates, seating arrangements, and sponsorship opportunities for the Inaugural Gala.
                   </p>
-                  <button
-                    onClick={handleClose}
-                    className="px-6 py-2.5 bg-brand-green-700 hover:bg-brand-green-800 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer mt-4"
-                  >
-                    Back to Website
-                  </button>
+                  <div className="pt-2 flex justify-center gap-3">
+                    <button
+                      onClick={handleClose}
+                      className="px-6 py-2.5 bg-brand-green-750 hover:bg-brand-green-850 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer"
+                    >
+                      Back to Website
+                    </button>
+                    <button
+                      onClick={openZeffy}
+                      className="px-6 py-2.5 bg-brand-gold-500 hover:bg-brand-gold-600 rounded-xl text-xs font-bold text-brand-green-950 transition-colors cursor-pointer"
+                    >
+                      View Zeffy Tickets
+                    </button>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>

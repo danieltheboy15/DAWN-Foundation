@@ -17,7 +17,7 @@ export default function DonateView() {
       { id: "edu-supplies", name: "Back-to-School Supply Supplies", desc: "Supplies premium textbooks, mathematical geometry kits, bags, and tablet computers.", zeffyUrl: "https://www.zeffy.com/donation-form/dawn-supplies-drive" }
     ],
     healthcare: [
-      { id: "health-screen", name: "Sponsor 10 Uninsured Parents", desc: "Provide 10 uninsured low income patients unlimited clinic visits for one year. Free consultation, x-rays, labs, and other diagnostic testing" },
+      { id: "health-screen", name: "Sponsor 10 Uninsured Parents", desc: "Provide 10 uninsured low income patients unlimited clinic visits for one year. Free consultation, x-rays, labs, and other diagnostic testing", zeffyUrl: "https://www.zeffy.com/en-US/donation-form/donate-to-sponsor-a-parents-healthcare" },
       { id: "health-prevent", name: "Preventive Hygiene Kits", desc: "Distributes clean water filters, emergency aid supplies, and dental wellness packs.", zeffyUrl: "https://www.zeffy.com/donation-form/dawn-preventive-hygiene" }
     ],
     food: [

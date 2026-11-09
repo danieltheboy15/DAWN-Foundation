@@ -27,6 +27,7 @@ export default function Navbar({ currentTab, setCurrentTab }: NavbarProps) {
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About Us' },
     { id: 'causes', label: 'Our Causes' },
+    { id: 'gala', label: 'Inaugural Gala' },
     { id: 'team', label: 'Meet The Team' },
     { id: 'volunteer', label: 'Volunteer' },
     { id: 'partner', label: 'Partner With Us' },

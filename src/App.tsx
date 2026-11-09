@@ -13,7 +13,8 @@ import PartnerView from './components/PartnerView';
 import GalleryView from './components/GalleryView';
 import DonateView from './components/DonateView';
 import AdminView from './components/AdminView';
-import NewsletterPopup from './components/NewsletterPopup';
+import GalaView from './components/GalaView';
+import GalaPopup from './components/GalaPopup';
 
 function AppContent() {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(false);
@@ -27,6 +28,7 @@ function AppContent() {
     if (cleanPath === '' || cleanPath === '/') return 'home';
     if (cleanPath === '/about') return 'about';
     if (cleanPath === '/causes') return 'causes';
+    if (cleanPath === '/gala' || cleanPath === '/inaugural-gala') return 'gala';
     if (cleanPath === '/meet-the-team' || cleanPath === '/team') return 'team';
     if (cleanPath === '/volunteer') return 'volunteer';
     if (cleanPath === '/partner-with-us' || cleanPath === '/partner') return 'partner';
@@ -78,6 +80,8 @@ function AppContent() {
               <Route path="/" element={<HomeView setCurrentTab={setCurrentTab} />} />
               <Route path="/about" element={<AboutView />} />
               <Route path="/causes" element={<CausesView setCurrentTab={setCurrentTab} />} />
+              <Route path="/gala" element={<GalaView setCurrentTab={setCurrentTab} />} />
+              <Route path="/inaugural-gala" element={<GalaView setCurrentTab={setCurrentTab} />} />
               <Route path="/meet-the-team" element={<MeetTheTeamView />} />
               <Route path="/team" element={<MeetTheTeamView />} />
               <Route path="/volunteer" element={<VolunteerView />} />
@@ -96,8 +100,10 @@ function AppContent() {
       {/* Universal Footer */}
       <Footer setCurrentTab={setCurrentTab} hideGoldLine={currentTab === 'admin' && !isAdminLoggedIn} />
       
-      {/* 7-second Events Subscription Newsletter Popup */}
-      <NewsletterPopup />
+      {/* 7-second Inaugural Gala Announcement Popup (on general pages) */}
+      {currentTab !== 'gala' && (
+        <GalaPopup onNavigateToGala={() => setCurrentTab('gala')} />
+      )}
       
       {/* Vercel Web Analytics */}
       <Analytics />

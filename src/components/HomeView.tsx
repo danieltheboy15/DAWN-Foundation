@@ -4,7 +4,7 @@ import {
   Heart, Users, Handshake, ArrowRight, Sun, Award, GraduationCap, 
   HeartPulse, Soup, CheckCircle, ShieldCheck, DollarSign, MapPin, 
   Landmark, BookOpen, Calendar, Quote, Briefcase, ChevronRight, HelpCircle,
-  Laptop, Droplets, Gift
+  Laptop, Droplets, Gift, Sparkles
 } from 'lucide-react';
 import { useCMS } from '../lib/cmsStore';
 import { submitToFormEndpoint } from '../config';
@@ -254,15 +254,6 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
 
         {/* Content Container */}
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-20 flex flex-col items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="mb-8"
-          >
-            
-          </motion.div>
-
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
