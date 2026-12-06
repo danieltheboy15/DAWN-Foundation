@@ -960,7 +960,7 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
                   <h4 className="font-serif font-bold text-sm text-white">Traceable Delivery Chains</h4>
                 </div>
                 <p className="text-xs text-brand-green-200 leading-relaxed font-light">
-                  Supplies are cataloged at the point of buy-in and photo-tracked during physical off-hands. No middlemen brokers are utilized in operations.
+                  Supplies are cataloged at the point of buy-in and photo-tracked during physical hand-offs. No middlemen brokers are utilized in operations.
                 </p>
               </div>
 
@@ -1189,7 +1189,7 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
 
             {/* Quick Inquiry Form Block */}
             <form onSubmit={handleWelfareSubmit} className="lg:col-span-7 relative z-10 bg-white text-brand-green-950 p-6 sm:p-8 rounded-2.5xl space-y-4 shadow-sm w-full">
-              <span className="block text-[10px] font-mono font-bold text-brand-green-600 uppercase tracking-widest">Submit Welfare Inquiry</span>
+              <span className="block text-[10px] font-mono font-bold text-brand-green-600 uppercase tracking-widest">Submit Support Inquiry</span>
               
               {isWelfareSuccess ? (
                 <div className="p-6 bg-brand-green-500/10 border border-brand-green-200 rounded-xl text-center space-y-2">

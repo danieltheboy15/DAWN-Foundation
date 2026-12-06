@@ -164,7 +164,7 @@ export default function Footer({ setCurrentTab, hideGoldLine }: FooterProps) {
               </li>
               <li className="p-2 hover:bg-brand-green-900/40 rounded transition-colors group cursor-pointer" onClick={() => handleNavClick('causes')}>
                 <span className="font-semibold text-white block group-hover:text-brand-gold-300">Healthcare Access</span>
-                <span className="text-[11px] text-brand-green-300">Screenings, preventive medical fairs & local partnerships.</span>
+                <span className="text-[11px] text-brand-green-300">Screenings, preventive medical outreaches & local partnerships.</span>
               </li>
               <li className="p-2 hover:bg-brand-green-900/40 rounded transition-colors group cursor-pointer" onClick={() => handleNavClick('causes')}>
                 <span className="font-semibold text-white block group-hover:text-brand-gold-300">Food Security</span>
