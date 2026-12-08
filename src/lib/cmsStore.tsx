@@ -38,7 +38,7 @@ const LOCAL_STORAGE_KEYS = {
   volunteerRoles: 'dawn_cms_volunteerRoles',
   partnershipBenefits: 'dawn_cms_partnershipBenefits',
   galleryItems: 'dawn_cms_galleryItems',
-  galaHonorees: 'dawn_cms_galaHonorees_v2',
+  galaHonorees: 'dawn_cms_galaHonorees_v3',
 };
 
 export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -120,7 +120,16 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (savedHonorees) {
         const parsed: GalaHonoree[] = JSON.parse(savedHonorees);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setGalaHonoreesState(parsed);
+          const merged = parsed.map((item) => {
+            const def = DEFAULT_GALA_HONOREES.find((d) => d.id === item.id);
+            if (!def) return item;
+            return {
+              ...item,
+              image: item.image?.trim() ? item.image : def.image,
+              certificateImage: item.certificateImage?.trim() ? item.certificateImage : def.certificateImage,
+            };
+          });
+          setGalaHonoreesState(merged);
         }
       }
     } catch (e) {
