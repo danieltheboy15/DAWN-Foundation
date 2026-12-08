@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Award, ArrowRight, Calendar, Sparkles, User } from 'lucide-react';
+import { Award, ArrowRight, Calendar, User } from 'lucide-react';
 import { useCMS } from '../lib/cmsStore';
 
 interface GalaHonoreesSectionProps {
@@ -165,9 +165,8 @@ export default function GalaHonoreesSection({
         {/* Featured Award Recipients Cards (Referencing Dedicated Awards Page) */}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 className="font-serif text-2xl font-bold text-brand-green-950 flex items-center gap-2.5">
-              <Sparkles className="h-5 w-5 text-brand-gold-600 shrink-0" />
-              <span>2026 Gala Award Recipients</span>
+            <h3 className="font-serif text-2xl font-bold text-brand-green-950">
+              2026 Gala Award Recipients
             </h3>
             <span className="text-xs text-brand-green-700 font-medium">
               View official certificates, portraits &amp; complete biographies on the Awards page

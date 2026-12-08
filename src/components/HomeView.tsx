@@ -4,7 +4,7 @@ import {
   Heart, Users, Handshake, ArrowRight, Sun, Award, GraduationCap, 
   HeartPulse, Soup, CheckCircle, ShieldCheck, DollarSign, MapPin, 
   Landmark, BookOpen, Calendar, Quote, Briefcase, ChevronRight, HelpCircle,
-  Laptop, Droplets, Gift, Sparkles
+  Laptop, Droplets, Gift
 } from 'lucide-react';
 import { useCMS } from '../lib/cmsStore';
 import { submitToFormEndpoint } from '../config';
