@@ -127,6 +127,14 @@ export default function Footer({ setCurrentTab, hideGoldLine }: FooterProps) {
               </li>
               <li>
                 <button
+                  onClick={() => handleNavClick('awards')}
+                  className="text-brand-green-100 hover:text-brand-gold-300 transition-colors cursor-pointer block"
+                >
+                  2026 Gala Awards
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => handleNavClick('team')}
                   className="text-brand-green-100 hover:text-brand-gold-300 transition-colors cursor-pointer block"
                 >

@@ -14,7 +14,8 @@ import GalleryView from './components/GalleryView';
 import DonateView from './components/DonateView';
 import AdminView from './components/AdminView';
 import GalaView from './components/GalaView';
-import GalaPopup from './components/GalaPopup';
+import AwardsView from './components/AwardsView';
+import NewsletterPopup from './components/NewsletterPopup';
 
 function AppContent() {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(false);
@@ -23,12 +24,12 @@ function AppContent() {
 
   // Map react-router-dom pathname to currentTab for style/state bindings in Navbar/Footer
   const getTabFromPathname = (pathname: string) => {
-    // Normalise pathname by removing trailing slash if any
     const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/$/, "");
     if (cleanPath === '' || cleanPath === '/') return 'home';
     if (cleanPath === '/about') return 'about';
     if (cleanPath === '/causes') return 'causes';
     if (cleanPath === '/gala' || cleanPath === '/inaugural-gala') return 'gala';
+    if (cleanPath === '/awards' || cleanPath === '/gala-awards') return 'awards';
     if (cleanPath === '/meet-the-team' || cleanPath === '/team') return 'team';
     if (cleanPath === '/volunteer') return 'volunteer';
     if (cleanPath === '/partner-with-us' || cleanPath === '/partner') return 'partner';
@@ -40,7 +41,6 @@ function AppContent() {
 
   const currentTab = getTabFromPathname(location.pathname);
 
-  // Smooth top restorer on navigation paths
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as any });
   }, [location.pathname]);
@@ -65,7 +65,7 @@ function AppContent() {
         <Navbar currentTab={currentTab} setCurrentTab={setCurrentTab} />
       )}
 
-      {/* Main content viewport with stunning fade layout transitions */}
+      {/* Main content viewport */}
       <main className={`flex-grow ${currentTab === 'admin' && isAdminLoggedIn ? 'pt-0' : 'pt-16'}`}>
         <AnimatePresence mode="wait">
           <motion.div
@@ -82,6 +82,8 @@ function AppContent() {
               <Route path="/causes" element={<CausesView setCurrentTab={setCurrentTab} />} />
               <Route path="/gala" element={<GalaView setCurrentTab={setCurrentTab} />} />
               <Route path="/inaugural-gala" element={<GalaView setCurrentTab={setCurrentTab} />} />
+              <Route path="/awards" element={<AwardsView setCurrentTab={setCurrentTab} />} />
+              <Route path="/gala-awards" element={<AwardsView setCurrentTab={setCurrentTab} />} />
               <Route path="/meet-the-team" element={<MeetTheTeamView />} />
               <Route path="/team" element={<MeetTheTeamView />} />
               <Route path="/volunteer" element={<VolunteerView />} />
@@ -99,11 +101,9 @@ function AppContent() {
 
       {/* Universal Footer */}
       <Footer setCurrentTab={setCurrentTab} hideGoldLine={currentTab === 'admin' && !isAdminLoggedIn} />
-      
-      {/* 7-second Inaugural Gala Announcement Popup (on general pages) */}
-      {currentTab !== 'gala' && (
-        <GalaPopup onNavigateToGala={() => setCurrentTab('gala')} />
-      )}
+
+      {/* Initial Stay-Connected Form Popup */}
+      {currentTab !== 'admin' && <NewsletterPopup delayMs={7000} />}
       
       {/* Vercel Web Analytics */}
       <Analytics />

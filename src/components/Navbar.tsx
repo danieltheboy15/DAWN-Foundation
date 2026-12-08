@@ -28,6 +28,7 @@ export default function Navbar({ currentTab, setCurrentTab }: NavbarProps) {
     { id: 'about', label: 'About Us' },
     { id: 'causes', label: 'Our Causes' },
     { id: 'gala', label: 'Inaugural Gala' },
+    { id: 'awards', label: 'Awards' },
     { id: 'team', label: 'Meet The Team' },
     { id: 'volunteer', label: 'Volunteer' },
     { id: 'partner', label: 'Partner With Us' },
@@ -54,7 +55,7 @@ export default function Navbar({ currentTab, setCurrentTab }: NavbarProps) {
           {/* Logo Brand */}
           <div
             id="nav-brand-logo"
-            className="flex items-center cursor-pointer group relative z-50 py-1"
+            className="flex items-center cursor-pointer group relative z-50 py-1 shrink-0"
             onClick={() => handleNavClick('home')}
           >
             {/* Small placeholder container to maintain the normal navbar height layout */}
@@ -78,13 +79,13 @@ export default function Navbar({ currentTab, setCurrentTab }: NavbarProps) {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-0.5">
             {menuItems.map((item) => (
               <button
                 key={item.id}
                 id={`desktop-nav-btn-${item.id}`}
                 onClick={() => handleNavClick(item.id)}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 cursor-pointer ${
+                className={`px-2.5 py-2 rounded-md text-[13px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                   currentTab === item.id
                     ? 'text-brand-gold-500 bg-brand-green-900/60 shadow-sm'
                     : 'text-brand-green-100 hover:text-brand-gold-300 hover:bg-brand-green-900/30'
@@ -96,13 +97,13 @@ export default function Navbar({ currentTab, setCurrentTab }: NavbarProps) {
             <button
               id="desktop-nav-btn-donate"
               onClick={() => handleNavClick('donate')}
-              className={`ml-4 px-5 py-2.5 rounded-full text-sm font-semibold flex items-center space-x-2 shadow-md transition-all duration-200 cursor-pointer hover:scale-[1.02] ${
+              className={`ml-3 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center space-x-2 shadow-md transition-all duration-200 cursor-pointer hover:scale-[1.02] whitespace-nowrap shrink-0 ${
                 currentTab === 'donate'
                   ? 'bg-white text-brand-green-900'
                   : 'bg-brand-gold-500 hover:bg-brand-gold-600 text-brand-green-950'
               }`}
             >
-              <Heart className="h-4 w-4 fill-current text-current" />
+              <Heart className="h-3.5 w-3.5 fill-current text-current" />
               <span>Donate / Support</span>
             </button>
           </div>

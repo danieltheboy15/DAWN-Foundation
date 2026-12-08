@@ -17,6 +17,7 @@ export default function PartnerView() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitSuccess, setIsSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const partnershipTypes = [
     { title: "Corporate Sponsorships", desc: "Support educational access by funding scholarships and learning opportunities for children in need as part of your corporate social responsibility (CSR) or social impact initiatives." },
@@ -42,9 +43,10 @@ export default function PartnerView() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(null);
     
     try {
-      await submitToFormEndpoint(
+      const result = await submitToFormEndpoint(
         {
           'Organization Name': formData.orgName,
           'Partnership Category': formData.orgType,
@@ -60,6 +62,11 @@ export default function PartnerView() {
         }
       );
 
+      if (!result.success) {
+        setSubmitError(result.message || 'Unable to submit your partnership inquiry right now. Please try again.');
+        return;
+      }
+
       setIsSubmitSuccess(true);
       // Reset form variables
       setFormData({
@@ -71,7 +78,7 @@ export default function PartnerView() {
         message: ''
       });
     } catch (_err) {
-      setIsSubmitSuccess(true);
+      setSubmitError('Unable to submit your partnership inquiry right now. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -232,7 +239,7 @@ export default function PartnerView() {
                 <button
                   id="reset-form-btn-partnership"
                   onClick={() => setIsSubmitSuccess(false)}
-                  className="px-5 py-2.5 bg-brand-green-750 hover:bg-brand-green-850 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="px-5 py-2.5 bg-brand-green-800 hover:bg-brand-green-900 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer"
                 >
                   Submit Another Inquiry
                 </button>
@@ -334,6 +341,12 @@ export default function PartnerView() {
                     className="w-full px-4 py-3 bg-brand-beige-50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500 focus:bg-white text-brand-green-950 font-light resize-y leading-relaxed"
                   />
                 </div>
+
+                {submitError && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+                    {submitError}
+                  </div>
+                )}
 
                 <button
                   id="submit-partnership-btn"

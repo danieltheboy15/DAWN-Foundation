@@ -41,3 +41,18 @@ export interface GalleryItem {
   imageUrl: string;
   caption: string;
 }
+
+export interface GalaHonoree {
+  id: string;
+  name: string;
+  awardTitle: string;
+  roleOrAffiliation: string;
+  pillar: 'Hope' | 'Health' | 'Nourishment' | 'Education' | 'Legacy' | 'Leadership';
+  image: string;
+  certificateImage?: string;
+  shortCitation: string;
+  fullBio: string;
+  currentLeadership?: { role: string; organization: string }[];
+  careerHighlights?: string[];
+}
+

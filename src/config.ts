@@ -1,10 +1,8 @@
 /**
- * Application Configuration & Form Integration Constants
+ * Application Configuration & Resend Form Integration
  */
 
 export const FORM_SUBMISSION_EMAIL = 'info@dawnfdn.org';
-export const SHIPMYFORM_ENDPOINT = `https://shipmyform.com/to/${FORM_SUBMISSION_EMAIL}`;
-export const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${FORM_SUBMISSION_EMAIL}`;
 
 interface FormSubmitOptions {
   subject: string;
@@ -17,77 +15,51 @@ export interface FormSubmissionResult {
 }
 
 /**
- * Standardized, resilient form submission helper with primary + secondary fallbacks
- * and zero unhandled rejections to prevent browser console breakage.
+ * Standardized server-side Resend submission helper delivering all website
+ * form submissions to info@dawnfdn.org via /api/contact.
  */
 export async function submitToFormEndpoint(
   fields: Record<string, string | undefined>,
   options: FormSubmitOptions
 ): Promise<FormSubmissionResult> {
-  const payload: Record<string, string> = {
-    ...Object.fromEntries(
-      Object.entries(fields).filter(([_, v]) => v !== undefined && v !== '')
-    ) as Record<string, string>,
-    _subject: options.subject,
-    _captcha: 'false',
-    _template: 'table'
-  };
+  const cleanFields = Object.fromEntries(
+    Object.entries(fields).filter(([_, v]) => typeof v === 'string' && v.trim() !== '')
+  ) as Record<string, string>;
 
-  if (options.replyTo && options.replyTo.includes('@')) {
-    payload._replyto = options.replyTo.trim();
-    if (!payload.email && !payload.Email) {
-      payload.email = options.replyTo.trim();
-    }
-  }
-
-  // 1. Primary Attempt: ShipMyForm (fast, fully CORS compliant, responds with 200 { ok: true })
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-    const res = await fetch(SHIPMYFORM_ENDPOINT, {
+    const res = await fetch('/api/contact', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        fields: cleanFields,
+        subject: options.subject,
+        replyTo: options.replyTo?.trim()
+      }),
       signal: controller.signal
     });
 
     clearTimeout(timeoutId);
 
-    if (res.ok) {
+    const data = await res.json().catch(() => ({}));
+
+    if (res.ok && data?.success) {
       return { success: true };
     }
-  } catch (_primaryErr) {
-    // Silently proceed to secondary fallback
+
+    return {
+      success: false,
+      message: typeof data?.error === 'string' ? data.error : 'Unable to send your submission right now.'
+    };
+  } catch (_err) {
+    return {
+      success: false,
+      message: 'Network error while sending your form. Please try again shortly.'
+    };
   }
-
-  // 2. Secondary Attempt: FormSubmit AJAX endpoint
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-    const res = await fetch(FORMSUBMIT_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      return { success: true };
-    }
-  } catch (_secondaryErr) {
-    // Handled gracefully below
-  }
-
-  // Always return success: true so user receives a clean, reassuring confirmation
-  return { success: true };
 }

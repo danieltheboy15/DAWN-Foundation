@@ -29,7 +29,7 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react';
-import { Program, TeamMember, VolunteerRole, GalleryItem, PartnerBenefit } from '../types';
+import { Program, TeamMember, VolunteerRole, GalleryItem, PartnerBenefit, GalaHonoree } from '../types';
 
 interface AdminViewProps {
   setCurrentTab: (tab: string) => void;
@@ -44,12 +44,14 @@ export default function AdminView({ setCurrentTab, onLoginStateChange }: AdminVi
     volunteerRoles,
     partnershipBenefits,
     galleryItems,
+    galaHonorees,
     updateAboutContent,
     updatePrograms,
     updateTeamMembers,
     updateVolunteerRoles,
     updatePartnershipBenefits,
     updateGalleryItems,
+    updateGalaHonorees,
     resetAllContent
   } = useCMS();
 
@@ -62,7 +64,7 @@ export default function AdminView({ setCurrentTab, onLoginStateChange }: AdminVi
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   // Active Editor Section State
-  const [activeConfigTab, setActiveConfigTab] = useState<'about' | 'programs' | 'team' | 'volunteers' | 'gallery' | 'benefits'>('about');
+  const [activeConfigTab, setActiveConfigTab] = useState<'about' | 'programs' | 'team' | 'honorees' | 'volunteers' | 'gallery' | 'benefits'>('about');
 
   // Sync login status with parent component
   useEffect(() => {
@@ -266,6 +268,68 @@ export default function AdminView({ setCurrentTab, onLoginStateChange }: AdminVi
       updateTeamMembers(remaining);
       showToast('Team member profile deleted.');
     }
+  };
+
+  // ----------------------------------------------------
+  // Gala Award Recipients (Honorees) CMS Handlers
+  // ----------------------------------------------------
+  const [editingHonoreeId, setEditingHonoreeId] = useState<string | null>(null);
+  const [honoreeForm, setHonoreeForm] = useState<GalaHonoree | null>(null);
+
+  const startEditHonoree = (honoree: GalaHonoree) => {
+    setEditingHonoreeId(honoree.id);
+    setHonoreeForm({ ...honoree });
+  };
+
+  const startAddHonoree = () => {
+    const newId = `honoree-${Date.now()}`;
+    const newHonoree: GalaHonoree = {
+      id: newId,
+      name: '',
+      awardTitle: 'Community Health Impact Award',
+      roleOrAffiliation: '',
+      pillar: 'Leadership',
+      image: '',
+      certificateImage: '',
+      shortCitation: '',
+      fullBio: ''
+    };
+    setEditingHonoreeId(newId);
+    setHonoreeForm(newHonoree);
+  };
+
+  const saveHonoree = () => {
+    if (!honoreeForm || !honoreeForm.name.trim()) return;
+    let updated: GalaHonoree[];
+    if (galaHonorees.some(h => h.id === honoreeForm.id)) {
+      updated = galaHonorees.map(h => h.id === honoreeForm.id ? honoreeForm : h);
+    } else {
+      updated = [...galaHonorees, honoreeForm];
+    }
+    updateGalaHonorees(updated);
+    setEditingHonoreeId(null);
+    setHonoreeForm(null);
+    showToast(`Gala honoree '${honoreeForm.name}' saved!`);
+  };
+
+  const handleDeleteHonoree = (id: string) => {
+    if (confirm('Remove this Gala Award Recipient profile?')) {
+      const remaining = galaHonorees.filter(h => h.id !== id);
+      updateGalaHonorees(remaining);
+      showToast('Gala Award Recipient removed.');
+    }
+  };
+
+  const handleHonoreeImageUpload = (e: React.ChangeEvent<HTMLInputElement>, field: 'image' | 'certificateImage' = 'image') => {
+    const file = e.target.files?.[0];
+    if (!file || !honoreeForm) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setHonoreeForm(prev => prev ? { ...prev, [field]: reader.result as string } : null);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   // ----------------------------------------------------
@@ -558,9 +622,10 @@ export default function AdminView({ setCurrentTab, onLoginStateChange }: AdminVi
           {[
             { id: 'about', label: 'About & Core Settings', icon: Info },
             { id: 'programs', label: 'Programs & Causes', icon: BookOpen },
+            { id: 'honorees', label: 'Gala Awardees', icon: Award },
             { id: 'team', label: 'Meet the Team', icon: Users },
             { id: 'volunteers', label: 'Volunteer Roles', icon: Briefcase },
-            { id: 'benefits', label: 'Partnership Benefits', icon: Award },
+            { id: 'benefits', label: 'Partnership Benefits', icon: Sparkles },
             { id: 'gallery', label: 'Photo Gallery', icon: ImageIcon },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -1134,6 +1199,310 @@ export default function AdminView({ setCurrentTab, onLoginStateChange }: AdminVi
                           >
                             <Save className="h-4 w-4 text-brand-gold-300" />
                             <span>Save Officer Profile</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+
+            {/* GALA AWARD RECIPIENTS EDITOR */}
+            {activeConfigTab === 'honorees' && (
+              <div className="space-y-6">
+                {editingHonoreeId === null ? (
+                  <div className="bg-white p-6 sm:p-10 rounded-3xl border border-brand-green-100 shadow-sm space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="font-serif font-bold text-2xl text-brand-green-950 mb-1">
+                          Dec 5, 2026 Gala Award Recipients
+                        </h2>
+                        <p className="text-xs text-brand-green-600">
+                          Manage portraits, award honors, and biographies displayed on the Homepage and Inaugural Gala page.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={startAddHonoree}
+                        className="px-4 py-2.5 bg-brand-gold-500 hover:bg-brand-gold-600 text-brand-green-950 font-bold rounded-xl text-xs flex items-center space-x-1.5 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Plus className="h-4 w-4" />
+                        <span>Add Award Recipient</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                      {galaHonorees.map((honoree) => (
+                        <div
+                          key={honoree.id}
+                          className="p-5 border border-brand-green-100 rounded-2xl flex items-start gap-4 hover:border-brand-gold-500/50 transition-colors relative group"
+                        >
+                          <div className="h-20 w-16 rounded-xl overflow-hidden bg-brand-green-900 shrink-0 border border-brand-green-100">
+                            {honoree.image ? (
+                              <img
+                                src={honoree.image}
+                                alt={honoree.name}
+                                className="w-full h-full object-cover object-top"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-brand-gold-400">
+                                <Award className="h-5 w-5" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="space-y-1 flex-grow pr-16">
+                            <span className="text-[10px] uppercase font-mono tracking-wider text-brand-gold-700 font-bold block">
+                              {honoree.awardTitle} · {honoree.pillar}
+                            </span>
+                            <h3 className="font-serif font-bold text-sm text-brand-green-950">
+                              {honoree.name}
+                            </h3>
+                            <p className="text-xs text-brand-green-700 font-medium">
+                              {honoree.roleOrAffiliation}
+                            </p>
+                            <p className="text-[11px] text-brand-green-700 leading-normal font-light line-clamp-2">
+                              {honoree.shortCitation}
+                            </p>
+                          </div>
+
+                          <div className="absolute right-4 top-4 flex items-center space-x-1.5 opacity-85 group-hover:opacity-100 transition-opacity">
+                            <button
+                              type="button"
+                              onClick={() => startEditHonoree(honoree)}
+                              className="p-1.5 bg-brand-green-50 hover:bg-brand-green-100 text-brand-green-800 rounded-lg text-xs font-bold cursor-pointer"
+                              title="Edit Award Recipient"
+                            >
+                              <EditPenIcon className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteHonoree(honoree.id)}
+                              className="p-1.5 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg text-xs font-bold cursor-pointer"
+                              title="Delete Award Recipient"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  honoreeForm && (
+                    <div className="bg-white p-6 sm:p-10 rounded-3xl border border-brand-green-100 shadow-sm space-y-6">
+                      <div className="flex items-center justify-between border-b border-brand-green-50 pb-4">
+                        <div>
+                          <h3 className="font-serif font-bold text-lg text-brand-green-950">
+                            {honoreeForm.name ? `Editing Honoree: ${honoreeForm.name}` : 'New Gala Award Recipient'}
+                          </h3>
+                          <span className="font-mono text-[10px] text-brand-green-500">ID: {honoreeForm.id}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingHonoreeId(null);
+                            setHonoreeForm(null);
+                          }}
+                          className="px-3 py-1.5 border border-brand-green-200 hover:bg-brand-green-50 text-brand-green-700 rounded-lg text-xs font-semibold cursor-pointer"
+                        >
+                          Back to List
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="space-y-1.5">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Recipient Full Name
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={honoreeForm.name}
+                            onChange={(e) => setHonoreeForm({ ...honoreeForm, name: e.target.value })}
+                            placeholder="e.g. Dr. Jane Doe"
+                            className="w-full px-4 py-3 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Award Title Received (Dec 5, 2026)
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={honoreeForm.awardTitle}
+                            onChange={(e) => setHonoreeForm({ ...honoreeForm, awardTitle: e.target.value })}
+                            placeholder="e.g. Beacon of Hope Award"
+                            className="w-full px-4 py-3 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Role / Organization / City
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={honoreeForm.roleOrAffiliation}
+                            onChange={(e) => setHonoreeForm({ ...honoreeForm, roleOrAffiliation: e.target.value })}
+                            placeholder="e.g. Community Physician · Atlanta, GA"
+                            className="w-full px-4 py-3 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Honor Pillar
+                          </label>
+                          <select
+                            value={honoreeForm.pillar}
+                            onChange={(e) => setHonoreeForm({ ...honoreeForm, pillar: e.target.value as GalaHonoree['pillar'] })}
+                            className="w-full px-4 py-3 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                          >
+                            <option value="Hope">Hope</option>
+                            <option value="Health">Health</option>
+                            <option value="Nourishment">Nourishment</option>
+                            <option value="Education">Education</option>
+                            <option value="Leadership">Leadership</option>
+                            <option value="Legacy">Legacy</option>
+                          </select>
+                        </div>
+
+                        <div className="space-y-1.5 sm:col-span-2">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Personal Portrait Photo URL or Direct Upload
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <input
+                              type="text"
+                              value={honoreeForm.image}
+                              onChange={(e) => setHonoreeForm({ ...honoreeForm, image: e.target.value })}
+                              placeholder="Paste personal portrait URL or upload a file →"
+                              className="flex-grow px-4 py-3 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                            />
+                            <label className="px-4 py-3 bg-brand-beige-50 hover:bg-brand-green-50 border border-brand-green-200 rounded-xl text-xs font-bold text-brand-green-900 cursor-pointer text-center whitespace-nowrap shrink-0">
+                              Upload Portrait
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleHonoreeImageUpload(e, 'image')}
+                                className="hidden"
+                              />
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5 sm:col-span-2">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Award Certificate Picture URL or Direct Upload
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <input
+                              type="text"
+                              value={honoreeForm.certificateImage || ''}
+                              onChange={(e) => setHonoreeForm({ ...honoreeForm, certificateImage: e.target.value })}
+                              placeholder="Paste certificate image URL or upload a file →"
+                              className="flex-grow px-4 py-3 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                            />
+                            <label className="px-4 py-3 bg-brand-beige-50 hover:bg-brand-green-50 border border-brand-green-200 rounded-xl text-xs font-bold text-brand-green-900 cursor-pointer text-center whitespace-nowrap shrink-0">
+                              Upload Certificate
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleHonoreeImageUpload(e, 'certificateImage')}
+                                className="hidden"
+                              />
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5 sm:col-span-2">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Short Honor Citation (Card Summary)
+                          </label>
+                          <textarea
+                            rows={2}
+                            required
+                            value={honoreeForm.shortCitation}
+                            onChange={(e) => setHonoreeForm({ ...honoreeForm, shortCitation: e.target.value })}
+                            placeholder="1-2 sentence summary shown on the honoree card..."
+                            className="w-full p-4 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5 sm:col-span-2">
+                          <label className="block text-[10px] uppercase font-bold text-brand-green-800">
+                            Full Biography (Separate paragraphs with a blank line)
+                          </label>
+                          <textarea
+                            rows={7}
+                            value={honoreeForm.fullBio}
+                            onChange={(e) => setHonoreeForm({ ...honoreeForm, fullBio: e.target.value })}
+                            placeholder="Full honoree biography shown when clicking 'Read Full Bio'..."
+                            className="w-full p-4 bg-brand-beige-50/50 border border-brand-green-150 rounded-xl text-xs focus:outline-none focus:border-brand-gold-500 leading-relaxed font-light"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-6 border-t border-brand-green-100 flex items-center justify-between pt-6">
+                        <div className="flex items-center space-x-5">
+                          <div className="flex items-center space-x-2.5">
+                            <div className="h-16 w-12 rounded-lg overflow-hidden bg-brand-green-900 border border-brand-green-200 flex items-center justify-center">
+                              {honoreeForm.image ? (
+                                <img
+                                  src={honoreeForm.image}
+                                  alt="Portrait Preview"
+                                  className="w-full h-full object-cover object-top"
+                                />
+                              ) : (
+                                <User className="h-5 w-5 text-brand-gold-400" />
+                              )}
+                            </div>
+                            <span className="text-[10px] font-mono text-brand-green-600 font-bold">
+                              Portrait
+                            </span>
+                          </div>
+
+                          <div className="flex items-center space-x-2.5">
+                            <div className="h-16 w-20 rounded-lg overflow-hidden bg-white border border-brand-gold-300 flex items-center justify-center">
+                              {honoreeForm.certificateImage ? (
+                                <img
+                                  src={honoreeForm.certificateImage}
+                                  alt="Certificate Preview"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <Award className="h-5 w-5 text-brand-gold-600" />
+                              )}
+                            </div>
+                            <span className="text-[10px] font-mono text-brand-green-600 font-bold">
+                              Certificate
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingHonoreeId(null);
+                              setHonoreeForm(null);
+                            }}
+                            className="px-5 py-2.5 bg-brand-beige-50 border border-brand-green-200 hover:bg-brand-green-100 rounded-xl text-xs font-bold transition-all text-brand-green-950 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={saveHonoree}
+                            className="px-6 py-2.5 bg-brand-green-900 hover:bg-brand-green-950 text-white rounded-xl text-xs font-bold flex items-center space-x-2 transition-colors cursor-pointer"
+                          >
+                            <Save className="h-4 w-4 text-brand-gold-300" />
+                            <span>Save Award Recipient</span>
                           </button>
                         </div>
                       </div>

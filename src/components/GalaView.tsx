@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  Calendar, Clock, Award, Check, ArrowRight, 
+  Calendar, Award, Check, ArrowRight, 
   ExternalLink, Download, Heart, Users, Mail, Phone,
-  ChevronDown, ChevronUp, FileText, Send, Ticket
+  ChevronDown, ChevronUp, FileText, Send
 } from 'lucide-react';
 import { submitToFormEndpoint } from '../config';
-import GalaTicketModal from './GalaTicketModal';
+import GalaHonoreesSection from './GalaHonoreesSection';
 
 interface GalaViewProps {
   setCurrentTab?: (tab: string) => void;
@@ -14,7 +14,6 @@ interface GalaViewProps {
 
 export default function GalaView({ setCurrentTab }: GalaViewProps) {
   const ZEFFY_SPONSORSHIP_URL = "https://www.zeffy.com/en-US/ticketing/inaugural-fundraising-gala-2";
-  const ZEFFY_TICKETING_URL = "https://www.zeffy.com/en-US/ticketing/inaugural-gala-9";
   const PDF_DOWNLOAD_PATH = "/assets/aistudio/Dawn_Foundation_2026_Gala_Sponsorship_Deck_a3eb3c40.pdf";
 
   const [inquiryTier, setInquiryTier] = useState<string>('Beacon ($5,000)');
@@ -28,6 +27,7 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   const sponsorshipTiers = [
@@ -95,9 +95,9 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
 
   const benefitsComparison = [
     { benefit: 'Reserved Event Admissions', beacon: '8 Seats (VIP)', legacy: '4 Seats', light: '2 Seats' },
-    { benefit: 'Stage Acknowledgment', beacon: 'Premier', legacy: 'Included', light: '—' },
-    { benefit: 'Featured Sponsor Spotlight', beacon: 'Included', legacy: '—', light: '—' },
-    { benefit: 'Priority Logo Placement', beacon: 'Included', legacy: '—', light: '—' },
+    { benefit: 'Stage Acknowledgment', beacon: 'Premier', legacy: 'Included', light: '-' },
+    { benefit: 'Featured Sponsor Spotlight', beacon: 'Included', legacy: '-', light: '-' },
+    { benefit: 'Priority Logo Placement', beacon: 'Included', legacy: '-', light: '-' },
     { benefit: 'Event Program Acknowledgment', beacon: 'Included', legacy: 'Included', light: 'Included' },
     { benefit: 'Sponsor Recognition Display', beacon: 'Included', legacy: 'Included', light: 'Included' },
     { benefit: 'Gala Promotional Acknowledgment', beacon: 'Included', legacy: 'Included', light: 'Included' },
@@ -105,32 +105,33 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
 
   const faqs = [
     {
-      q: 'When and where is the Inaugural Gala taking place?',
-      a: 'The DAWN Foundation Inaugural Gala takes place on Saturday, December 5, 2026. The venue and final logistical details will be formally announced to confirmed sponsors, ticketholders, and guests well in advance.'
+      q: 'When did the Inaugural Gala take place?',
+      a: 'The DAWN Foundation Inaugural Gala ("The Light We Carry") took place on Saturday, December 5, 2026, bringing together sponsors, families, and civic leaders to recognize our inaugural community award recipients.'
     },
     {
-      q: 'What is the recommended attire for the evening?',
-      a: 'The dress code is Black Tie & Cultural Elegance. Guests are encouraged to celebrate their heritage through exquisite traditional formalwear or timeless black-tie attire.'
+      q: 'Who were the December 5, 2026 Award Recipients?',
+      a: 'At the Inaugural Gala, DAWN Foundation presented the Community Health Impact Award to Zandraetta Tims Cook, MD, MPH, AAHIVS, and the Distinguished Service & Leadership Award to Chef Jesse McNair. Full portraits, certificates, and biographies appear on our dedicated Awards page.'
     },
     {
-      q: 'How will my sponsorship contribution be used?',
-      a: 'Gala proceeds directly advance the DAWN Foundation\'s general mission and programs across its four interconnected pillars: Hope, Healthcare Access, Nourishment / Food Security, and Educational Scholarships.'
+      q: 'How are Gala contributions and ongoing sponsorships used?',
+      a: 'Proceeds directly advance the DAWN Foundation\'s general mission and programs across its four interconnected pillars: Hope, Healthcare Access, Nourishment / Food Security, and Educational Scholarships.'
     },
     {
-      q: 'Can custom or in-kind sponsorships be arranged?',
-      a: 'Yes. Custom corporate packages, media partnerships, and in-kind contributions can be arranged directly with the DAWN Foundation gala planning team via the inquiry form below.'
+      q: 'Can custom or ongoing corporate sponsorships still be arranged?',
+      a: 'Yes. Ongoing sponsorships, corporate CSR partnerships, and in-kind contributions can be arranged year-round with the DAWN Foundation planning team via the inquiry form below.'
     },
     {
-      q: 'How do I purchase individual gala tickets or complete a sponsorship online?',
-      a: 'You can reserve individual admissions and complete your sponsorship package directly through our 100% fee-free Zeffy ticketing portal using the "Sponsor & Get Tickets" buttons on this page.'
+      q: 'How can I continue supporting DAWN Foundation after the Gala?',
+      a: 'You can make a 100% fee-free contribution through Zeffy using the Sponsor buttons on this page or visit our Donate & Support portal to fund specific healthcare and scholarship initiatives.'
     }
   ];
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
-      await submitToFormEndpoint(
+      const result = await submitToFormEndpoint(
         {
           'Full Name': formData.name,
           'Organization / Family Name': formData.organization || 'Individual',
@@ -145,6 +146,12 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
           replyTo: formData.email
         }
       );
+
+      if (!result.success) {
+        setSubmitError(result.message || 'Unable to submit your inquiry right now. Please try again.');
+        return;
+      }
+
       setIsSuccess(true);
       setFormData({
         name: '',
@@ -155,7 +162,7 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
         message: ''
       });
     } catch (_err) {
-      setIsSuccess(true);
+      setSubmitError('Unable to submit your inquiry right now. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -164,12 +171,6 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
   const openSponsorZeffy = () => {
     window.open(ZEFFY_SPONSORSHIP_URL, '_blank', 'noopener,noreferrer');
   };
-
-  const openTicketZeffy = () => {
-    window.open(ZEFFY_TICKETING_URL, '_blank', 'noopener,noreferrer');
-  };
-
-  const openZeffy = openSponsorZeffy;
 
   const selectTierForInquiry = (tierName: string, amount: string) => {
     const formatted = `${tierName} (${amount})`;
@@ -206,10 +207,10 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center flex flex-col items-center">
           
-          {/* Main Titles - Crisp, refined, with soft drop-shadow */}
+          {/* Main Titles - Post-Event Commemoration */}
           <div className="space-y-4 mb-8">
             <span className="text-brand-gold-400 font-mono text-xs sm:text-sm uppercase tracking-[0.25em] font-semibold block drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] filter">
-              DAWN Foundation Inaugural Gala
+              Commemorating December 5, 2026 · DAWN Foundation Inaugural Gala
             </span>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] filter">
@@ -221,51 +222,60 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
             </p>
 
             <p className="text-xs uppercase tracking-[0.2em] text-brand-green-100 font-mono font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] filter">
-              A Celebration of Heritage, Hope & Impact
+              Celebrating Our Honorees, Heritage, Hope &amp; Impact
             </p>
           </div>
 
-          {/* Key Event Details (Clean, translucent pill strip) */}
+          {/* Key Event Details (Clean, translucent strip) */}
           <div className="w-full max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 py-4 px-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md text-xs sm:text-sm mb-10 shadow-lg">
             <div className="flex items-center space-x-2 text-brand-green-100">
               <Calendar className="h-4 w-4 text-brand-gold-400 shrink-0" />
-              <span className="font-semibold text-white">Saturday, Dec 5, 2026</span>
+              <span className="font-semibold text-white">Held Saturday, Dec 5, 2026</span>
             </div>
             <div className="hidden sm:block h-3 w-px bg-white/20" />
             <div className="flex items-center space-x-2 text-brand-green-100">
-              <Clock className="h-4 w-4 text-brand-gold-400 shrink-0" />
-              <span className="font-semibold text-white">6:00 PM Reception</span>
+              <Award className="h-4 w-4 text-brand-gold-400 shrink-0" />
+              <span className="font-semibold text-white">Community Award Honors</span>
             </div>
             <div className="hidden sm:block h-3 w-px bg-white/20" />
             <div className="flex items-center space-x-2 text-brand-green-100">
-              <span className="text-brand-gold-400 font-mono uppercase text-[10px]">Attire:</span>
-              <span className="font-semibold text-white">Black Tie & Cultural Elegance</span>
+              <span className="text-brand-gold-400 font-mono uppercase text-[10px]">Theme:</span>
+              <span className="font-semibold text-white">Black Tie &amp; Cultural Elegance</span>
             </div>
           </div>
 
-          {/* Action CTAs: Sponsor Gala & Buy Tickets */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md">
+          {/* Action CTAs: Meet Award Recipients & Support Foundation */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-lg">
             <button
-              onClick={openSponsorZeffy}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-brand-gold-500 to-brand-gold-600 hover:from-brand-gold-400 hover:to-brand-gold-500 text-brand-green-950 font-bold text-xs uppercase tracking-wider shadow-xl shadow-brand-gold-500/20 hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center space-x-2"
+              type="button"
+              onClick={() => setCurrentTab && setCurrentTab('awards')}
+              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-brand-gold-500 to-brand-gold-600 hover:from-brand-gold-400 hover:to-brand-gold-500 text-brand-green-950 font-bold text-xs uppercase tracking-wider shadow-xl shadow-brand-gold-500/20 hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center space-x-2 whitespace-nowrap shrink-0"
             >
-              <Heart className="h-4 w-4 fill-current text-current" />
-              <span>Sponsor Gala</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <Award className="h-4 w-4 text-current" />
+              <span>View Awards Page</span>
             </button>
 
             <button
-              onClick={openTicketZeffy}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center space-x-2 hover:border-brand-gold-400 backdrop-blur-xs hover:scale-[1.02]"
+              type="button"
+              onClick={openSponsorZeffy}
+              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center space-x-2 hover:border-brand-gold-400 backdrop-blur-xs hover:scale-[1.02] whitespace-nowrap shrink-0"
             >
-              <Ticket className="h-4 w-4 text-brand-gold-400" />
-              <span>Buy Tickets</span>
+              <Heart className="h-4 w-4 text-brand-gold-400" />
+              <span>Sponsor Impact</span>
               <ExternalLink className="h-3.5 w-3.5 ml-1" />
             </button>
           </div>
 
         </div>
       </section>
+
+      {/* 1B. DECEMBER 5, 2026 AWARD RECIPIENTS */}
+      <GalaHonoreesSection
+        id="gala-honorees-section"
+        showGalaRecapLink={false}
+        showGalaOverview={false}
+        onViewAwards={() => setCurrentTab && setCurrentTab('awards')}
+      />
 
       {/* 2. THE STORY & MISSION NARRATIVE */}
       <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -287,7 +297,7 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
               The work did not begin with the Foundation.
             </h3>
             <p>
-              DAWN Foundation brings together a longstanding commitment to community service—shaped by family, healthcare, relationships, and hands-on support—under one intentional mission.
+              DAWN Foundation brings together a longstanding commitment to community service - shaped by family, healthcare, relationships, and hands-on support - under one intentional mission.
             </p>
             <p className="text-sm text-brand-green-700 font-light">
               Inspired by the boundless generosity of our founder's late father, we are mobilizing sustainable interventions that provide dignity, nourishment, health, and bright educational futures to families in the United States and Nigeria.
@@ -615,15 +625,15 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
               <div className="pt-4 flex justify-center gap-3">
                 <button
                   onClick={() => setIsSuccess(false)}
-                  className="px-5 py-2.5 rounded-xl bg-brand-green-750 text-white text-xs font-bold uppercase tracking-wider hover:bg-brand-green-850 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-brand-green-800 text-white text-xs font-bold uppercase tracking-wider hover:bg-brand-green-900 transition-colors cursor-pointer"
                 >
                   Submit Another Note
                 </button>
                 <button
-                  onClick={openZeffy}
+                  onClick={openSponsorZeffy}
                   className="px-5 py-2.5 rounded-xl bg-brand-gold-500 text-brand-green-950 text-xs font-bold uppercase tracking-wider hover:bg-brand-gold-600 transition-colors cursor-pointer"
                 >
-                  Go to Zeffy Ticketing
+                  Sponsor on Zeffy
                 </button>
               </div>
             </div>
@@ -697,9 +707,9 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
                   onChange={(e) => setFormData(prev => ({ ...prev, tier: e.target.value }))}
                   className="w-full px-4 py-3 bg-brand-beige-50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500 text-brand-green-950"
                 >
-                  <option value="Beacon ($5,000)">Beacon Level — $5,000 (8 Reserved Admissions + Premier Recognition)</option>
-                  <option value="Legacy ($2,500)">Legacy Level — $2,500 (4 Reserved Admissions + Stage Acknowledgment)</option>
-                  <option value="Light ($1,000)">Light Level — $1,000 (2 Reserved Admissions + Program Acknowledgment)</option>
+                  <option value="Beacon ($5,000)">Beacon Level - $5,000 (8 Reserved Admissions + Premier Recognition)</option>
+                  <option value="Legacy ($2,500)">Legacy Level - $2,500 (4 Reserved Admissions + Stage Acknowledgment)</option>
+                  <option value="Light ($1,000)">Light Level - $1,000 (2 Reserved Admissions + Program Acknowledgment)</option>
                   <option value="Custom Partnership / In-Kind">Custom Partnership / Corporate CSR / In-Kind</option>
                   <option value="General Gala Ticketing / Table Inquiry">General Gala Ticketing / Table Inquiry</option>
                 </select>
@@ -717,6 +727,12 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
                   className="w-full px-4 py-3 bg-brand-beige-50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500 text-brand-green-950"
                 />
               </div>
+
+              {submitError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+                  {submitError}
+                </div>
+              )}
 
               {/* Bold, prominent SUBMIT BUTTON */}
               <div className="pt-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
@@ -802,7 +818,7 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
           </h2>
 
           <p className="text-sm sm:text-base text-brand-green-100 max-w-2xl mx-auto font-light leading-relaxed">
-            Whether you reserve your seat to celebrate with us in person or invest from afar, your generosity powers healthcare access, student scholarships, and food security for vulnerable families.
+            Our December 5, 2026 Inaugural Gala sparked lasting momentum. Your continued generosity sustains healthcare access, student scholarships, and food security for vulnerable families.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
@@ -810,29 +826,25 @@ export default function GalaView({ setCurrentTab }: GalaViewProps) {
             <button
               type="button"
               onClick={openSponsorZeffy}
-              className="w-full sm:flex-1 py-4 px-7 rounded-xl bg-gradient-to-r from-brand-gold-500 to-brand-gold-600 hover:from-brand-gold-400 hover:to-brand-gold-500 text-brand-green-950 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-xl shadow-brand-gold-500/20 hover:scale-[1.02] flex items-center justify-center space-x-2"
+              className="w-full sm:flex-1 py-4 px-7 rounded-xl bg-gradient-to-r from-brand-gold-500 to-brand-gold-600 hover:from-brand-gold-400 hover:to-brand-gold-500 text-brand-green-950 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-xl shadow-brand-gold-500/20 hover:scale-[1.02] flex items-center justify-center space-x-2 whitespace-nowrap shrink-0"
             >
               <Heart className="h-4 w-4 fill-current text-current" />
               <span>Sponsor</span>
               <ExternalLink className="h-3.5 w-3.5 ml-1" />
             </button>
 
-            {/* Button 2: Buy Tickets */}
+            {/* Button 2: Visit Awards Page */}
             <button
               type="button"
-              onClick={openTicketZeffy}
-              className="w-full sm:flex-1 py-4 px-7 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer hover:border-brand-gold-400 flex items-center justify-center space-x-2 backdrop-blur-xs hover:scale-[1.02]"
+              onClick={() => setCurrentTab && setCurrentTab('awards')}
+              className="w-full sm:flex-1 py-4 px-7 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer hover:border-brand-gold-400 flex items-center justify-center space-x-2 backdrop-blur-xs hover:scale-[1.02] whitespace-nowrap shrink-0"
             >
-              <Ticket className="h-4 w-4 text-brand-gold-400" />
-              <span>Buy Tickets</span>
-              <ExternalLink className="h-3.5 w-3.5 ml-1" />
+              <Award className="h-4 w-4 text-brand-gold-400" />
+              <span>View Awards</span>
             </button>
           </div>
         </div>
       </section>
-
-      {/* Gala Ticket Purchase Modal */}
-      <GalaTicketModal />
 
     </div>
   );

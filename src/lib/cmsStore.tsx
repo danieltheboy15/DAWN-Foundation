@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Program, TeamMember, VolunteerRole, GalleryItem, PartnerBenefit } from '../types';
+import { Program, TeamMember, VolunteerRole, GalleryItem, PartnerBenefit, GalaHonoree } from '../types';
 import {
   ABOUT_CONTENT as DEFAULT_ABOUT_CONTENT,
   PROGRAMS as DEFAULT_PROGRAMS,
   TEAM_MEMBERS as DEFAULT_TEAM_MEMBERS,
   VOLUNTEER_ROLES as DEFAULT_VOLUNTEER_ROLES,
   PARTNERSHIP_BENEFITS as DEFAULT_PARTNERSHIP_BENEFITS,
-  GALLERY_ITEMS as DEFAULT_GALLERY_ITEMS
+  GALLERY_ITEMS as DEFAULT_GALLERY_ITEMS,
+  GALA_HONOREES as DEFAULT_GALA_HONOREES
 } from '../data';
 
 interface CMSContextType {
@@ -16,6 +17,7 @@ interface CMSContextType {
   volunteerRoles: VolunteerRole[];
   partnershipBenefits: PartnerBenefit[];
   galleryItems: GalleryItem[];
+  galaHonorees: GalaHonoree[];
   
   updateAboutContent: (content: typeof DEFAULT_ABOUT_CONTENT) => void;
   updatePrograms: (programs: Program[]) => void;
@@ -23,6 +25,7 @@ interface CMSContextType {
   updateVolunteerRoles: (roles: VolunteerRole[]) => void;
   updatePartnershipBenefits: (benefits: PartnerBenefit[]) => void;
   updateGalleryItems: (items: GalleryItem[]) => void;
+  updateGalaHonorees: (honorees: GalaHonoree[]) => void;
   resetAllContent: () => void;
 }
 
@@ -35,6 +38,7 @@ const LOCAL_STORAGE_KEYS = {
   volunteerRoles: 'dawn_cms_volunteerRoles',
   partnershipBenefits: 'dawn_cms_partnershipBenefits',
   galleryItems: 'dawn_cms_galleryItems',
+  galaHonorees: 'dawn_cms_galaHonorees_v2',
 };
 
 export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -44,6 +48,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [volunteerRoles, setVolunteerRolesState] = useState<VolunteerRole[]>(DEFAULT_VOLUNTEER_ROLES);
   const [partnershipBenefits, setPartnershipBenefitsState] = useState<PartnerBenefit[]>(DEFAULT_PARTNERSHIP_BENEFITS);
   const [galleryItems, setGalleryItemsState] = useState<GalleryItem[]>(DEFAULT_GALLERY_ITEMS);
+  const [galaHonorees, setGalaHonoreesState] = useState<GalaHonoree[]>(DEFAULT_GALA_HONOREES);
 
   // Load from local storage on mount
   useEffect(() => {
@@ -110,6 +115,14 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         });
         setGalleryItemsState(merged);
       }
+
+      const savedHonorees = localStorage.getItem(LOCAL_STORAGE_KEYS.galaHonorees);
+      if (savedHonorees) {
+        const parsed: GalaHonoree[] = JSON.parse(savedHonorees);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setGalaHonoreesState(parsed);
+        }
+      }
     } catch (e) {
       console.error("Failed to load CMS data from localStorage", e);
     }
@@ -145,6 +158,11 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem(LOCAL_STORAGE_KEYS.galleryItems, JSON.stringify(newItems));
   };
 
+  const updateGalaHonorees = (newHonorees: GalaHonoree[]) => {
+    setGalaHonoreesState(newHonorees);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.galaHonorees, JSON.stringify(newHonorees));
+  };
+
   const resetAllContent = () => {
     setAboutContentState(DEFAULT_ABOUT_CONTENT);
     setProgramsState(DEFAULT_PROGRAMS);
@@ -152,6 +170,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVolunteerRolesState(DEFAULT_VOLUNTEER_ROLES);
     setPartnershipBenefitsState(DEFAULT_PARTNERSHIP_BENEFITS);
     setGalleryItemsState(DEFAULT_GALLERY_ITEMS);
+    setGalaHonoreesState(DEFAULT_GALA_HONOREES);
 
     Object.values(LOCAL_STORAGE_KEYS).forEach(key => {
       localStorage.removeItem(key);
@@ -166,12 +185,14 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       volunteerRoles,
       partnershipBenefits,
       galleryItems,
+      galaHonorees,
       updateAboutContent,
       updatePrograms,
       updateTeamMembers,
       updateVolunteerRoles,
       updatePartnershipBenefits,
       updateGalleryItems,
+      updateGalaHonorees,
       resetAllContent
     }}>
       {children}
@@ -186,3 +207,4 @@ export const useCMS = () => {
   }
   return context;
 };
+

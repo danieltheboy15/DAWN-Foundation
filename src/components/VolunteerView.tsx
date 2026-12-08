@@ -18,6 +18,7 @@ export default function VolunteerView() {
   });
   const [isSubmitSuccess, setIsSubmitSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Icon mapper
   const getIcon = (cat: string) => {
@@ -46,9 +47,10 @@ export default function VolunteerView() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(null);
     
     try {
-      await submitToFormEndpoint(
+      const result = await submitToFormEndpoint(
         {
           'First Name': formData.firstName,
           'Last Name': formData.lastName,
@@ -65,6 +67,11 @@ export default function VolunteerView() {
         }
       );
 
+      if (!result.success) {
+        setSubmitError(result.message || 'Unable to submit your application right now. Please try again.');
+        return;
+      }
+
       setIsSubmitSuccess(true);
       // Reset form variables
       setFormData({
@@ -76,7 +83,7 @@ export default function VolunteerView() {
         availability: 'weekly',
       });
     } catch (_err) {
-      setIsSubmitSuccess(true);
+      setSubmitError('Unable to submit your application right now. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -218,7 +225,7 @@ export default function VolunteerView() {
                 <button
                   id="reset-form-btn-volunteer"
                   onClick={() => setIsSubmitSuccess(false)}
-                  className="px-5 py-2.5 bg-brand-green-750 hover:bg-brand-green-850 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="px-5 py-2.5 bg-brand-green-800 hover:bg-brand-green-900 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer"
                 >
                   Submit Another Inquiry
                 </button>
@@ -345,6 +352,12 @@ export default function VolunteerView() {
                     className="w-full px-4 py-3 bg-brand-beige-50 border border-brand-green-150 rounded-xl text-sm focus:outline-none focus:border-brand-gold-500 focus:bg-white text-brand-green-950 font-light resize-y leading-relaxed"
                   />
                 </div>
+
+                {submitError && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+                    {submitError}
+                  </div>
+                )}
 
                 {/* Submit button */}
                 <button

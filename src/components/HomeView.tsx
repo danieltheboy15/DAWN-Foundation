@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useCMS } from '../lib/cmsStore';
 import { submitToFormEndpoint } from '../config';
+import GalaHonoreesSection from './GalaHonoreesSection';
 
 interface HomeViewProps {
   setCurrentTab: (tab: string) => void;
@@ -36,12 +37,14 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
   });
   const [isWelfareSubmitting, setIsWelfareSubmitting] = useState(false);
   const [isWelfareSuccess, setIsWelfareSuccess] = useState(false);
+  const [welfareError, setWelfareError] = useState<string | null>(null);
 
   const handleWelfareSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsWelfareSubmitting(true);
+    setWelfareError(null);
     try {
-      await submitToFormEndpoint(
+      const result = await submitToFormEndpoint(
         {
           'Full Name': welfareData.name,
           'Contact (Email or Phone)': welfareData.contact,
@@ -55,6 +58,12 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
           replyTo: welfareData.contact.includes('@') ? welfareData.contact.trim() : undefined
         }
       );
+
+      if (!result.success) {
+        setWelfareError(result.message || 'Unable to send your inquiry right now. Please try again.');
+        return;
+      }
+
       setIsWelfareSuccess(true);
       setWelfareData({
         name: '',
@@ -65,7 +74,7 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
       });
       setTimeout(() => setIsWelfareSuccess(false), 5000);
     } catch (_err) {
-      setIsWelfareSuccess(true);
+      setWelfareError('Unable to send your inquiry right now. Please try again.');
     } finally {
       setIsWelfareSubmitting(false);
     }
@@ -379,7 +388,7 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
                 onClick={() => navigateTo('about')}
-                className="px-6 py-3.5 rounded-xl bg-brand-green-700 hover:bg-brand-green-850 text-white font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center space-x-2 cursor-pointer shadow-md hover:scale-[1.02] active:scale-95 duration-155"
+                className="px-6 py-3.5 rounded-xl bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center space-x-2 cursor-pointer shadow-md hover:scale-[1.02] active:scale-95 duration-155"
               >
                 <span>Learn More</span>
                 <ArrowRight className="h-4 w-4" />
@@ -389,6 +398,14 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
           </div>
         </div>
       </section>
+
+      {/* 2B. 2026 INAUGURAL GALA & AWARDS SHOWCASE */}
+      <GalaHonoreesSection
+        id="homepage-gala-honorees"
+        onExploreGala={() => navigateTo('gala')}
+        onViewAwards={() => navigateTo('awards')}
+        showGalaOverview={true}
+      />
 
       {/* 3. TRANS-ATLANTIC GEOGRAPHICAL OUTREACH GEOGRID */}
       <section id="homepage-geographic-grid" className="py-24 bg-white border-b border-brand-green-100">
@@ -1086,6 +1103,33 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
           {/* Timeline Stack */}
           <div className="max-w-4xl mx-auto space-y-8 relative before:absolute before:inset-0 before:left-4 sm:before:left-1/2 before:w-0.5 before:bg-brand-green-100 before:h-full">
             
+            {/* Event 0: Dec 5 Gala */}
+            <div className="relative flex flex-col sm:flex-row-reverse items-start sm:items-center justify-between gap-4 sm:gap-8 pl-10 sm:pl-0">
+              <div className="absolute left-1.5 sm:left-1/2 sm:-translate-x-1.5 top-2.5 sm:top-1/2 -translate-y-1/2 h-4 w-4 bg-brand-gold-500 rounded-full border-4 border-white shadow-sm z-10" />
+              
+              <div className="w-full sm:w-[45%] text-left space-y-1">
+                <span className="text-[10px] font-mono text-brand-gold-600 font-bold block">DECEMBER 5, 2026</span>
+                <h4 className="font-serif font-bold text-base text-brand-green-950">Inaugural Gala: The Light We Carry</h4>
+                <p className="text-xs text-brand-green-600 font-mono">Community Honors & Recognition</p>
+              </div>
+
+              <div className="hidden sm:block w-[10%]" />
+
+              <div className="w-full sm:w-[45%] bg-white p-6 rounded-2xl border border-brand-green-100/80 text-xs sm:text-sm text-brand-green-800 font-light leading-relaxed space-y-2">
+                <p>
+                  Celebrated our Inaugural Fundraising Gala, uniting sponsors and presenting community honors including the Community Health Impact Award and Distinguished Service &amp; Leadership Award.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('awards')}
+                  className="text-xs font-bold text-brand-gold-700 hover:text-brand-gold-600 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>View 2026 Awards</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
             {/* Event 1 */}
             <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-8 pl-10 sm:pl-0">
               <div className="absolute left-1.5 sm:left-1/2 sm:-translate-x-1.5 top-2.5 sm:top-1/2 -translate-y-1/2 h-4 w-4 bg-brand-gold-500 rounded-full border-4 border-white shadow-sm z-10" />
@@ -1262,6 +1306,12 @@ export default function HomeView({ setCurrentTab }: HomeViewProps) {
                       className="w-full px-3.5 py-2.5 bg-brand-beige-50 border border-brand-green-100 rounded-xl text-xs focus:outline-none focus:border-brand-gold-500 text-brand-green-950"
                     />
                   </div>
+
+                  {welfareError && (
+                    <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+                      {welfareError}
+                    </div>
+                  )}
 
                   <button
                     type="submit"
